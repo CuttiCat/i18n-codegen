@@ -1,0 +1,50 @@
+import { omitUndefined } from "@cutticat/objects"
+import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
+import { type CheckOptions, Codegen, FileSearcher, type Validator } from "#/index.ts"
+
+/** Options both commands take: what the module is and where its messages are. */
+export type CommonCommandOptions = {
+  /** Locales in output order. */
+  locales: string[]
+  /** Locale the types and the other locales are based on. */
+  source: string
+  /** Directory of the generated files. */
+  out: string
+} & FullyUndefinable<{
+  /** Name of the only file with every export. By default the exports go to three files. */
+  singleFile: string
+  /** Aborts the command. */
+  signal: AbortSignal
+}>
+
+/**
+ * Creates a generator that reads the messages from a directory.
+ *
+ * @param messages - Directory with one subdirectory per locale.
+ * @param validators - Checks for `check`; the default ones when omitted.
+ * @returns A generator over the directory.
+ */
+export function createCodegen(messages: string, validators?: readonly Validator[]): Codegen {
+  return new Codegen({ searcher: new FileSearcher({ dir: messages }), validators })
+}
+
+/**
+ * Converts the options of a command to the options of {@link Codegen}.
+ *
+ * @param options - Options of the command.
+ * @returns Options for `generate` and `check`.
+ */
+export function toCommonOptions({
+  locales,
+  source,
+  out,
+  singleFile,
+  signal,
+}: DeepReadonly<CommonCommandOptions, AbortSignal>): CheckOptions {
+  const files =
+    singleFile == null
+      ? undefined
+      : Object.fromEntries(Object.keys(Codegen.defaultFiles).map(key => [key, singleFile]))
+
+  return omitUndefined({ locales: [...locales], sourceLocale: source, outDir: out, files, signal })
+}

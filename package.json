@@ -1,0 +1,78 @@
+{
+  "name": "@cutticat/i18n-codegen",
+  "publishConfig": {
+    "access": "public"
+  },
+  "version": "1.0.0",
+  "description": "Generate a typed module from a folder of JSON translations and check them in CI",
+  "author": "Maksim Victorovich Fomin",
+  "repository": {
+    "type": "git",
+    "url": "https://gitflic.ru/project/cutticat-npm/i18n-codegen"
+  },
+  "homepage": "https://cutticat.com",
+  "keywords": [
+    "i18n",
+    "codegen",
+    "translations",
+    "typescript",
+    "cli",
+    "cutticat"
+  ],
+  "type": "module",
+  "imports": {
+    "#/*": "./lib/*",
+    "#bin/*": "./bin/*"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "lint:fix:unsafe": "biome check --write --unsafe .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "build": "tsc && tsdown",
+    "i18n-codegen": "node ./bin/i18n-codegen/index.ts",
+    "test": "tsc && node --test \"./tests/**/*.test.ts\"",
+    "test:watch": "node --test --watch \"./tests/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage \"./tests/**/*.test.ts\"",
+    "prepack": "md-url-map pack",
+    "postpack": "md-url-map restore",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@cutticat/fs-extras": "^3.1.0",
+    "@cutticat/i18n": "^2.0.0",
+    "@cutticat/objects": "^4.3.0",
+    "@cutticat/properties": "^2.0.0",
+    "@cutticat/text": "^2.2.1",
+    "@cutticat/types": "^2.3.0",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.7",
+    "@cutticat/md-url-map": "^2.1.0",
+    "@types/node": "^24.19.2",
+    "husky": "^9.1.7",
+    "tsdown": "0.23.7",
+    "typescript": "^7.0.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "i18n-codegen": "./dist/bin/i18n-codegen.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}
