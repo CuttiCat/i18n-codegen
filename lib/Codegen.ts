@@ -38,6 +38,8 @@ export type CodegenOptions = {
 export type ModuleNames = {
   /** Constant with the locales. */
   locales: string
+  /** Constant with the default locale, when there is one. */
+  defaultLocale: string
   /** Constant with the namespaces. */
   namespaces: string
   /** Type of a locale. */
@@ -65,6 +67,11 @@ export type CheckOptions = {
    */
   outDir: string
 } & FullyUndefinable<{
+  /**
+   * Locale the application falls back to, one of `locales`. Without it the module has no such
+   * constant.
+   */
+  defaultLocale: string
   /**
    * Files to change, relative to `outDir`. The rest come from {@link Codegen.defaultFiles}. A file
    * gets its exports in the order of {@link ModuleNames}.
@@ -109,9 +116,12 @@ type Plan = {
 export class Codegen {
   // Static
 
-  /** `locales`, `namespaces`, `Locale`, `Namespace`, `Messages` and `loadMessages`. */
+  /**
+   * `locales`, `defaultLocale`, `namespaces`, `Locale`, `Namespace`, `Messages` and `loadMessages`.
+   */
   static readonly defaultNames: Readonly<ModuleNames> = {
     locales: "locales",
+    defaultLocale: "defaultLocale",
     namespaces: "namespaces",
     localeType: "Locale",
     namespaceType: "Namespace",
@@ -122,6 +132,7 @@ export class Codegen {
   /** Constants in `constants.ts`, types in `types.ts`, the loader in `loading.ts`. */
   static readonly defaultFiles: Readonly<ModuleFiles> = {
     locales: "constants.ts",
+    defaultLocale: "constants.ts",
     namespaces: "constants.ts",
     localeType: "types.ts",
     namespaceType: "types.ts",
@@ -258,6 +269,7 @@ export class Codegen {
     {
       locales,
       sourceLocale,
+      defaultLocale,
       outDir,
       files: customFiles = {},
       names: customNames = {},
@@ -274,8 +286,12 @@ export class Codegen {
     // Render
 
     // Keys in the order of `ModuleNames`: the order of the exports in a file
-    const declarations: Record<keyof ModuleNames, Declaration> = {
+    const declarations: Record<keyof ModuleNames, Declaration | undefined> = {
       locales: renderer.renderLocales({ name: names.locales, locales }),
+      defaultLocale:
+        defaultLocale != null
+          ? renderer.renderDefaultLocale({ name: names.defaultLocale, locale: defaultLocale })
+          : undefined,
       namespaces: renderer.renderNamespaces({ name: names.namespaces, namespaces }),
       localeType: renderer.renderLocaleType({ name: names.localeType, locales }),
       namespaceType: renderer.renderNamespaceType({ name: names.namespaceType, namespaces }),
@@ -295,7 +311,7 @@ export class Codegen {
 
     // Files in the order of their first export; by path, so `./types.ts` and `types.ts` are one
     const declarationsByPath = Map.groupBy(
-      Object.entries(declarations) as [keyof ModuleNames, Declaration][],
+      Object.entries(omitUndefined(declarations)) as [keyof ModuleNames, Declaration][],
       ([key]) => path.resolve(outDir, files[key])
     )
 

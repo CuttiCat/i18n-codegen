@@ -22,6 +22,14 @@ test("TypeScriptRenderer renders locales in the given order", () => {
   })
 })
 
+test("TypeScriptRenderer renders the default locale as a literal", () => {
+  assertDeclaration(renderer.renderDefaultLocale({ name: "fallback", locale: "hy" }), {
+    name: "fallback",
+    dependencies: [],
+    code: ["/** Default locale. */", 'export const fallback = "hy" as const'],
+  })
+})
+
 test("TypeScriptRenderer renders namespaces joined with dots", () => {
   const declaration = renderer.renderNamespaces({
     name: "namespaces",

@@ -1,6 +1,7 @@
 import type { DeepReadonly } from "@cutticat/types"
 import type { Declaration } from "../types.ts"
 import type {
+  RenderDefaultLocaleOptions,
   Renderer,
   RenderLoadMessagesOptions,
   RenderLocalesOptions,
@@ -45,6 +46,11 @@ export class ProxyRenderer implements Renderer {
   /** @inheritdoc */
   renderLocales(options: DeepReadonly<RenderLocalesOptions>): Declaration {
     return this._renderer.renderLocales(options)
+  }
+
+  /** @inheritdoc */
+  renderDefaultLocale(options: DeepReadonly<RenderDefaultLocaleOptions>): Declaration {
+    return this._renderer.renderDefaultLocale(options)
   }
 
   /** @inheritdoc */

@@ -46,8 +46,8 @@ Add two scripts with the same options:
 ```json
 {
   "scripts": {
-    "generate:i18n": "i18n-codegen generate src/i18n/messages --locales hy,ru,en --source en --out src/i18n/generated",
-    "check:i18n": "i18n-codegen check src/i18n/messages --locales hy,ru,en --source en --out src/i18n/generated"
+    "generate:i18n": "i18n-codegen generate src/i18n/messages --locales hy,ru,en --source en --default hy --out src/i18n/generated",
+    "check:i18n": "i18n-codegen check src/i18n/messages --locales hy,ru,en --source en --default hy --out src/i18n/generated"
   }
 }
 ```
@@ -61,12 +61,12 @@ Load the messages, for example in the request config of next-intl:
 ```typescript
 import { hasLocale } from "next-intl"
 import { getRequestConfig } from "next-intl/server"
-import { locales } from "./generated/constants"
+import { defaultLocale, locales } from "./generated/constants"
 import { loadMessages } from "./generated/loading"
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale
-  const locale = hasLocale(locales, requested) ? requested : "hy"
+  const locale = hasLocale(locales, requested) ? requested : defaultLocale
 
   return { locale, messages: await loadMessages(locale) }
 })
@@ -110,7 +110,7 @@ Rules:
 
 | File | Exports |
 | --- | --- |
-| `constants.ts` | `locales` in the order of `--locales`, `namespaces` |
+| `constants.ts` | `locales` in the order of `--locales`, `defaultLocale` with `--default`, `namespaces` |
 | `types.ts` | `Locale`, `Namespace`, `Messages` |
 | `loading.ts` | `loadMessages(locale)` |
 
@@ -157,8 +157,11 @@ export async function loadMessages(locale: Locale): Promise<Messages> {
 
 `Messages` comes from the source locale. The result is cast to it, so a translation that lacks a key
 still compiles: `check` finds the gap. `loadMessages` throws a `RangeError` for a locale that is not
-in the list, such as an unchecked one from a URL. The default locale is not generated: choosing it
-is up to the application.
+in the list, such as an unchecked one from a URL.
+
+The default locale and the source one are different things: a site may open in Armenian while its
+translations start from English. So nothing is assumed, and `defaultLocale` appears only with
+`--default`.
 
 ## CLI
 
@@ -168,6 +171,7 @@ Both commands take the messages folder and the same options:
 | --- | --- |
 | `--locales <list>` | Comma-separated locales, in the order of the generated `locales`. Required |
 | `--source <locale>` | Locale that defines the types, the files and the keys. Required |
+| `--default <locale>` | Locale to export as `defaultLocale`. Without it there is no such constant |
 | `--out <dir>` | Folder for the generated files. Required |
 | `--single-file <name>` | Put every export into one `.ts` or `.mts` file, relative to `--out`: `index.ts` |
 
@@ -217,6 +221,7 @@ const codegen = new Codegen({ searcher: new FileSearcher({ dir: "src/i18n/messag
 const options = {
   locales: ["hy", "ru", "en"],
   sourceLocale: "en",
+  defaultLocale: "hy",
   outDir: "src/i18n/generated",
   // Relative to `outDir`, `..` works too: keep the loader with the server code
   files: { loadMessages: "server/loading.ts" },
@@ -240,7 +245,7 @@ option throws an error of its own, such as a name in `names` that cannot be decl
 | `Searcher` | finds the catalogs: locale, namespace, a lazy read | `FileSearcher` |
 | `Parser` | turns the bytes of a file into messages | `JsonParser` |
 | `Validator` | finds mistakes in the messages, for `check` | `KeyValidator` |
-| `Renderer` | renders the six exports | `TypeScriptRenderer` |
+| `Renderer` | renders the exports | `TypeScriptRenderer` |
 | `Linker` | lays the exports out into files and adds imports | `TypeScriptLinker` |
 | `Writer` | writes the files and tells the outdated ones | `FileWriter` |
 
@@ -308,7 +313,7 @@ TypeScript 5.2 and older do not know import attributes, and `preserve` needs Typ
 
 ## Limitations
 
-- The module exports these six names and nothing else. A custom renderer changes their code, not the
+- The module exports these seven names and nothing else. A custom renderer changes their code, not the
   set
 - The generator never deletes files. After a change of the layout, remove the old ones by hand
 - The messages and the generated files must be on one drive on Windows, and the path between them

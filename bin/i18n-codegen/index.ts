@@ -10,6 +10,7 @@ import { type GenerateCommandOptions, generate } from "./commands/generate.ts"
 
 // Constants
 
+const defaultOption = new Option("--default <locale>", "Locale to export as `defaultLocale`")
 const forceOption = new Option("--force", "Write every file, the up-to-date ones too")
 const localesOption = new Option("--locales <list>", "Comma-separated locales, in output order")
   .argParser(parseLocales)
@@ -63,6 +64,7 @@ async function main(signal: AbortSignal): Promise<void> {
     .argument("<messages>", "Directory with one subdirectory per locale")
     .addOption(localesOption)
     .addOption(sourceOption)
+    .addOption(defaultOption)
     .addOption(outOption)
     .addOption(singleFileOption)
     .addOption(forceOption)
@@ -78,6 +80,7 @@ async function main(signal: AbortSignal): Promise<void> {
     .argument("<messages>", "Directory with one subdirectory per locale")
     .addOption(localesOption)
     .addOption(sourceOption)
+    .addOption(defaultOption)
     .addOption(outOption)
     .addOption(singleFileOption)
     .addOption(pluralSuffixesOption)

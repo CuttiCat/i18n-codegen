@@ -7,6 +7,7 @@ import type { Declaration } from "#/types.ts"
 /** Every method returns a declaration named after itself and the requested name. */
 const renderer: Renderer = {
   renderLocales: ({ name }) => createDeclaration(`renderLocales ${name}`),
+  renderDefaultLocale: ({ name }) => createDeclaration(`renderDefaultLocale ${name}`),
   renderNamespaces: ({ name }) => createDeclaration(`renderNamespaces ${name}`),
   renderLocaleType: ({ name }) => createDeclaration(`renderLocaleType ${name}`),
   renderNamespaceType: ({ name }) => createDeclaration(`renderNamespaceType ${name}`),
@@ -22,6 +23,7 @@ test("ProxyRenderer forwards every call", () => {
     "renderNamespaceType d",
     "renderMessagesType e",
     "renderLoadMessages f",
+    "renderDefaultLocale g",
   ])
 })
 
@@ -53,6 +55,7 @@ function renderNames(renderer: Renderer): string[] {
       messagesTypeName: "Messages",
       catalogs: [],
     }),
+    renderer.renderDefaultLocale({ name: "g", locale: "en" }),
   ].map(({ name }) => name)
 }
 

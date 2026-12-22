@@ -2,6 +2,7 @@ import { compareCodeUnits, doubleQuote, jsPropertyName } from "@cutticat/text"
 import type { DeepReadonly } from "@cutticat/types"
 import type { Declaration } from "../types.ts"
 import type {
+  RenderDefaultLocaleOptions,
   Renderer,
   RenderLoadMessagesOptions,
   RenderLocalesOptions,
@@ -28,6 +29,20 @@ export class TypeScriptRenderer implements Renderer {
         [
           "/** Supported locales. */",
           `export const ${name} = [${locales.map(doubleQuote).join(", ")}] as const`,
+        ].join("\n"),
+    }
+  }
+
+  /** @inheritdoc */
+  renderDefaultLocale({ name, locale }: DeepReadonly<RenderDefaultLocaleOptions>): Declaration {
+    return {
+      name,
+      dependencies: [],
+      toCode: () =>
+        [
+          "/** Default locale. */",
+          // `as const` keeps the literal type in objects and `let` too
+          `export const ${name} = ${doubleQuote(locale)} as const`,
         ].join("\n"),
     }
   }

@@ -11,6 +11,8 @@ export type CommonCommandOptions = {
   /** Directory of the generated files. */
   out: string
 } & FullyUndefinable<{
+  /** Locale the application falls back to. Without it the module has no such constant. */
+  default: string
   /** Name of the only file with every export. By default the exports go to three files. */
   singleFile: string
   /** Aborts the command. */
@@ -37,6 +39,7 @@ export function createCodegen(messages: string, validators?: readonly Validator[
 export function toCommonOptions({
   locales,
   source,
+  default: defaultLocale,
   out,
   singleFile,
   signal,
@@ -46,5 +49,12 @@ export function toCommonOptions({
       ? undefined
       : Object.fromEntries(Object.keys(Codegen.defaultFiles).map(key => [key, singleFile]))
 
-  return omitUndefined({ locales: [...locales], sourceLocale: source, outDir: out, files, signal })
+  return omitUndefined({
+    locales: [...locales],
+    sourceLocale: source,
+    defaultLocale,
+    outDir: out,
+    files,
+    signal,
+  })
 }

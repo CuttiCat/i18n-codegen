@@ -1,6 +1,6 @@
 import { normalizeLocaleTag } from "@cutticat/i18n"
 import { formatPropertyPath } from "@cutticat/properties"
-import type { DeepReadonly } from "@cutticat/types"
+import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 import type { CatalogId, Problem } from "../types.ts"
 
 /**
@@ -32,20 +32,23 @@ export type FindLocaleProblemsOptions = {
   locales: string[]
   /** Locale the others are compared with; must be one of `locales`. */
   sourceLocale: string
-}
+} & FullyUndefinable<{
+  /** Locale the application falls back to; must be one of `locales`. */
+  defaultLocale: string
+}>
 
 /**
  * Compares the found locales with the expected ones.
  *
  * @param catalogs - Found catalogs of every locale.
  * @param options - Expected locales.
- * @returns A source locale that is not expected; then, for each expected locale, a tag that is not
- *   BCP 47, such as `en_US`, or not canonical, such as `pt-br` for `pt-BR`, a repetition in the
- *   list and a lack of catalogs; then found locales that are not expected.
+ * @returns A source and a default locale that are not expected; then, for each expected locale, a
+ *   tag that is not BCP 47, such as `en_US`, or not canonical, such as `pt-br` for `pt-BR`, a
+ *   repetition in the list and a lack of catalogs; then found locales that are not expected.
  */
 export function findLocaleProblems(
   catalogs: DeepReadonly<CatalogId[]>,
-  { locales, sourceLocale }: DeepReadonly<FindLocaleProblemsOptions>
+  { locales, sourceLocale, defaultLocale }: DeepReadonly<FindLocaleProblemsOptions>
 ): Problem[] {
   const found = new Set(catalogs.map(({ locale }) => locale))
   const extra = [...found.difference(new Set(locales))].sort()
@@ -53,6 +56,9 @@ export function findLocaleProblems(
   return [
     ...(!locales.includes(sourceLocale)
       ? [{ message: `source locale "${sourceLocale}" is not in the list of locales` }]
+      : []),
+    ...(defaultLocale != null && !locales.includes(defaultLocale)
+      ? [{ message: `default locale "${defaultLocale}" is not in the list of locales` }]
       : []),
     ...[...new Set(locales)].flatMap(locale =>
       findMistakes(locale).map(message => ({ message, locale }))

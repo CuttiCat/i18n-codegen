@@ -31,7 +31,7 @@ default implementation and a `Proxy*` class that forwards every call, plus an `i
     - `errors/` — `CodegenError`
     - `linking/` — `Linker`: lays declarations out into files and adds imports
     - `parsing/` — `Parser`: bytes of a file into messages
-    - `rendering/` — `Renderer`: the six exports of the generated module
+    - `rendering/` — `Renderer`: the exports of the generated module
     - `searching/` — `Searcher`: finds the catalogs of every locale
     - `utils/` — checks of locales and namespaces, `parseCatalogs`, `formatProblem`
     - `validation/` — `Validator`: mistakes in the messages, for `check`

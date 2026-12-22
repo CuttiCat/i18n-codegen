@@ -1,4 +1,5 @@
 import assert from "node:assert"
+import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { test } from "node:test"
 import { createFileTree, withTempDir } from "@cutticat/fs-extras"
@@ -34,6 +35,19 @@ test("generate puts every export into --single-file", async () => {
         singleFile: "index.ts",
       }),
       [path.join(out, "index.ts")]
+    )
+  })
+})
+
+test("generate passes --default on", async () => {
+  await withTempDir(async dir => {
+    await createFileTree(dir, { messages: { en: locale, ru: locale } })
+    const options = { locales: ["en", "ru"], source: "en", default: "ru" }
+    const [constants] = await generate(path.join(dir, "messages"), { ...options, out: dir })
+
+    assert.match(
+      await readFile(constants!, "utf8"),
+      /^export const defaultLocale = "ru" as const$/m
     )
   })
 })

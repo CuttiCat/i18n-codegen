@@ -43,6 +43,22 @@ test("Codegen.generate writes three files that load the messages", async () => {
   })
 })
 
+test("Codegen.generate exports the default locale when it is given", async () => {
+  await withProject({ ru: locale, en: locale }, async (codegen, options) => {
+    const [constants] = await codegen.generate({ ...options, defaultLocale: "ru" })
+    assert.strictEqual((await importFile(constants!)).defaultLocale, "ru")
+
+    // Without the option the module has no such constant, so the file is out of date
+    assert.deepStrictEqual(await codegen.check(options), [
+      { message: "out of date, generate it again", file: constants },
+    ])
+    await assert.rejects(() => codegen.generate({ ...options, defaultLocale: "hy" }), {
+      name: "CodegenError",
+      message: 'default locale "hy" is not in the list of locales',
+    })
+  })
+})
+
 test("Codegen.generate writes one file with custom names", async () => {
   await withProject({ ru: locale, en: locale }, async (codegen, options) => {
     const paths = await codegen.generate({

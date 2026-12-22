@@ -9,6 +9,14 @@ export type RenderLocalesOptions = {
   locales: string[]
 }
 
+/** Options for {@link Renderer.renderDefaultLocale}. */
+export type RenderDefaultLocaleOptions = {
+  /** Name of the constant. */
+  name: string
+  /** The default locale. */
+  locale: string
+}
+
 /** Options for {@link Renderer.renderNamespaces} and {@link Renderer.renderNamespaceType}. */
 export type RenderNamespacesOptions = {
   /** Name of the constant or the type. */
@@ -49,6 +57,14 @@ export type Renderer = {
    * @returns Declaration without dependencies.
    */
   renderLocales(options: DeepReadonly<RenderLocalesOptions>): Declaration
+
+  /**
+   * Renders the constant with the default locale.
+   *
+   * @param options - Name and locale.
+   * @returns Declaration without dependencies.
+   */
+  renderDefaultLocale(options: DeepReadonly<RenderDefaultLocaleOptions>): Declaration
 
   /**
    * Renders the constant with the namespaces.
