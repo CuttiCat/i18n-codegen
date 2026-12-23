@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Generate a typed module from a folder of JSON translations and check them in CI",
   "author": "Maksim Victorovich Fomin",
   "repository": {
