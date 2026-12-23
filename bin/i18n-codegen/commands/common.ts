@@ -1,6 +1,13 @@
 import { omitUndefined } from "@cutticat/objects"
+import { capitalize, uncapitalize } from "@cutticat/text"
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import { type CheckOptions, Codegen, FileSearcher, type Validator } from "#/index.ts"
+import {
+  type CheckOptions,
+  Codegen,
+  FileSearcher,
+  type ModuleNames,
+  type Validator,
+} from "#/index.ts"
 
 /** Options both commands take: what the module is and where its messages are. */
 export type CommonCommandOptions = {
@@ -15,6 +22,22 @@ export type CommonCommandOptions = {
   default: string
   /** Name of the only file with every export. By default the exports go to three files. */
   singleFile: string
+  /** Word to put into every name: `admin` gives `adminLocales` and `AdminLocale`. */
+  prefix: string
+  /** Exact name of `locales`. This one and the rest below win over `prefix`. */
+  localesName: string
+  /** Exact name of `defaultLocale`. */
+  defaultLocaleName: string
+  /** Exact name of `namespaces`. */
+  namespacesName: string
+  /** Exact name of `Locale`. */
+  localeTypeName: string
+  /** Exact name of `Namespace`. */
+  namespaceTypeName: string
+  /** Exact name of `Messages`. */
+  messagesTypeName: string
+  /** Exact name of `loadMessages`. */
+  loadMessagesName: string
   /** Aborts the command. */
   signal: AbortSignal
 }>
@@ -42,12 +65,27 @@ export function toCommonOptions({
   default: defaultLocale,
   out,
   singleFile,
+  prefix = "",
   signal,
+  ...exactNames
 }: DeepReadonly<CommonCommandOptions, AbortSignal>): CheckOptions {
   const files =
     singleFile == null
       ? undefined
       : Object.fromEntries(Object.keys(Codegen.defaultFiles).map(key => [key, singleFile]))
+
+  const capitalizedPrefix = capitalize(prefix)
+  // Exact names win; the others get the prefix, and without one they are the default names
+  const names: ModuleNames = {
+    locales: exactNames.localesName ?? uncapitalize(`${prefix}Locales`),
+    defaultLocale: exactNames.defaultLocaleName ?? uncapitalize(`${prefix}DefaultLocale`),
+    namespaces: exactNames.namespacesName ?? uncapitalize(`${prefix}Namespaces`),
+    localeType: exactNames.localeTypeName ?? `${capitalizedPrefix}Locale`,
+    namespaceType: exactNames.namespaceTypeName ?? `${capitalizedPrefix}Namespace`,
+    messagesType: exactNames.messagesTypeName ?? `${capitalizedPrefix}Messages`,
+    // After the verb: `loadAdminMessages`
+    loadMessages: exactNames.loadMessagesName ?? `load${capitalizedPrefix}Messages`,
+  }
 
   return omitUndefined({
     locales: [...locales],
@@ -55,6 +93,7 @@ export function toCommonOptions({
     defaultLocale,
     outDir: out,
     files,
+    names,
     signal,
   })
 }

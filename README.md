@@ -174,8 +174,28 @@ Both commands take the messages folder and the same options:
 | `--default <locale>` | Locale to export as `defaultLocale`. Without it there is no such constant |
 | `--out <dir>` | Folder for the generated files. Required |
 | `--single-file <name>` | Put every export into one `.ts` or `.mts` file, relative to `--out`: `index.ts` |
+| `--prefix <word>` | Word to put into every name, see [Names](#names) |
+| `--*-name <name>` | Exact name of one export, see [Names](#names) |
 
 Both exit with 1 on problems or an error and with 130 on Ctrl+C.
+
+### Names
+
+Two generated modules in one project, such as the site and its admin panel, need different names.
+`--prefix` changes all of them, and an option of its own sets the exact name of one export:
+
+| Export | With `--prefix admin` | Exact name |
+| --- | --- | --- |
+| `locales` | `adminLocales` | `--locales-name` |
+| `defaultLocale` | `adminDefaultLocale` | `--default-locale-name` |
+| `namespaces` | `adminNamespaces` | `--namespaces-name` |
+| `Locale` | `AdminLocale` | `--locale-type-name` |
+| `Namespace` | `AdminNamespace` | `--namespace-type-name` |
+| `Messages` | `AdminMessages` | `--messages-type-name` |
+| `loadMessages` | `loadAdminMessages` | `--load-messages-name` |
+
+An exact name wins and gets no prefix: `--prefix admin --messages-type-name PanelTexts` exports
+`PanelTexts` next to `AdminLocale`. Give `check` the same names as `generate`.
 
 ### `generate`
 

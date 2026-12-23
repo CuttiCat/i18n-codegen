@@ -4,7 +4,7 @@ import { createRequire } from "node:module"
 import path from "node:path"
 import { Command, InvalidArgumentError, Option } from "commander"
 import type { DeepReadonly } from "@cutticat/types"
-import { formatProblem } from "#/index.ts"
+import { Codegen, formatProblem } from "#/index.ts"
 import { type CheckCommandOptions, check } from "./commands/check.ts"
 import { type GenerateCommandOptions, generate } from "./commands/generate.ts"
 
@@ -23,11 +23,39 @@ const pluralSuffixesOption = new Option(
   "--plural-suffixes",
   "Treat _one, _few and the like as plural forms of one key"
 )
+const prefixOption = new Option(
+  "--prefix <word>",
+  "Word to put into every name: `admin` gives `adminLocales`, `AdminLocale`"
+).helpGroup("Names of the exports:")
 const singleFileOption = new Option("--single-file <name>", "Put every export into one file")
 const sourceOption = new Option(
   "--source <locale>",
   "Locale the types and the other locales are based on"
 ).makeOptionMandatory()
+
+/** Exports and the options with their exact names, in the order of the help. */
+const nameOptions = [
+  ["--locales-name", Codegen.defaultNames.locales],
+  ["--default-locale-name", Codegen.defaultNames.defaultLocale],
+  ["--namespaces-name", Codegen.defaultNames.namespaces],
+  ["--locale-type-name", Codegen.defaultNames.localeType],
+  ["--namespace-type-name", Codegen.defaultNames.namespaceType],
+  ["--messages-type-name", Codegen.defaultNames.messagesType],
+  ["--load-messages-name", Codegen.defaultNames.loadMessages],
+].map(([flag, name]) =>
+  new Option(`${flag} <name>`, `Exact name of \`${name}\``).helpGroup("Names of the exports:")
+)
+
+/** Options of both commands. */
+const commonOptions = [
+  localesOption,
+  sourceOption,
+  defaultOption,
+  outOption,
+  singleFileOption,
+  prefixOption,
+  ...nameOptions,
+]
 
 /** The package itself: `bin/i18n-codegen/` and `dist/bin/` are both two levels deep. */
 const packageJson: { version: string } = createRequire(import.meta.url)("../../package.json")
@@ -58,32 +86,20 @@ async function main(signal: AbortSignal): Promise<void> {
     .version(packageJson.version)
     .showHelpAfterError()
 
-  program
+  const generateCommand = program
     .command("generate")
     .description("Write the files that are missing or out of date")
     .argument("<messages>", "Directory with one subdirectory per locale")
-    .addOption(localesOption)
-    .addOption(sourceOption)
-    .addOption(defaultOption)
-    .addOption(outOption)
-    .addOption(singleFileOption)
-    .addOption(forceOption)
     .action(async (messages: string, options: DeepReadonly<GenerateCommandOptions>) => {
       // A `CodegenError` lists every problem in its message, so the handler of `main` prints it
       const paths = await generate(messages, { ...options, signal })
       console.info(paths.length > 0 ? paths.map(toRelative).join("\n") : "Up to date")
     })
 
-  program
+  const checkCommand = program
     .command("check")
     .description("Check that the generated files are up to date and the translations match")
     .argument("<messages>", "Directory with one subdirectory per locale")
-    .addOption(localesOption)
-    .addOption(sourceOption)
-    .addOption(defaultOption)
-    .addOption(outOption)
-    .addOption(singleFileOption)
-    .addOption(pluralSuffixesOption)
     .action(async (messages: string, options: DeepReadonly<CheckCommandOptions>) => {
       const problems = await check(messages, { ...options, signal })
       if (problems.length === 0) return
@@ -95,6 +111,13 @@ async function main(signal: AbortSignal): Promise<void> {
       console.error(`\nProblems found: ${problems.length}`)
       process.exitCode = 1
     })
+
+  for (const option of commonOptions) {
+    generateCommand.addOption(option)
+    checkCommand.addOption(option)
+  }
+  generateCommand.addOption(forceOption)
+  checkCommand.addOption(pluralSuffixesOption)
 
   await program.parseAsync()
 }

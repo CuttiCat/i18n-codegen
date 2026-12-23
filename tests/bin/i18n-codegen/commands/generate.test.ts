@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { test } from "node:test"
 import { createFileTree, withTempDir } from "@cutticat/fs-extras"
-import { generate } from "#bin/i18n-codegen/commands/generate.ts"
+import { type GenerateCommandOptions, generate } from "#bin/i18n-codegen/commands/generate.ts"
 
 const locale = { "common.json": '{ "title": "Hi" }' }
 
@@ -52,6 +52,33 @@ test("generate passes --default on", async () => {
   })
 })
 
+test("generate puts --prefix into every name", async () => {
+  const names = [
+    "adminLocales",
+    "adminDefaultLocale",
+    "adminNamespaces",
+    "AdminLocale",
+    "AdminNamespace",
+    "AdminMessages",
+    "loadAdminMessages",
+  ]
+
+  assert.deepStrictEqual(await generateNames({ prefix: "admin" }), names)
+  assert.deepStrictEqual(await generateNames({ prefix: "Admin" }), names)
+})
+
+test("generate takes exact names as they are, with --prefix too", async () => {
+  assert.deepStrictEqual(await generateNames({ prefix: "admin", messagesTypeName: "PanelTexts" }), [
+    "adminLocales",
+    "adminDefaultLocale",
+    "adminNamespaces",
+    "AdminLocale",
+    "AdminNamespace",
+    "PanelTexts",
+    "loadAdminMessages",
+  ])
+})
+
 test("generate rejects with every problem of the module", async () => {
   await withTempDir(async dir => {
     await createFileTree(dir, { messages: { en: locale } })
@@ -67,3 +94,25 @@ test("generate rejects with every problem of the module", async () => {
     )
   })
 })
+
+// Helpers
+
+/** Names of the exports in their order in the file. */
+async function generateNames(
+  options: Readonly<Pick<GenerateCommandOptions, "prefix" | "messagesTypeName">>
+): Promise<string[]> {
+  return withTempDir(async dir => {
+    await createFileTree(dir, { messages: { en: locale } })
+    const [file] = await generate(path.join(dir, "messages"), {
+      locales: ["en"],
+      source: "en",
+      default: "en",
+      out: dir,
+      singleFile: "index.ts",
+      ...options,
+    })
+
+    const code = await readFile(file!, "utf8")
+    return Array.from(code.matchAll(/^export (?:async )?\w+ (\w+)/gm), ([, name]) => name!)
+  })
+}

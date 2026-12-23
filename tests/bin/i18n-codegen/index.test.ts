@@ -73,6 +73,31 @@ test("i18n-codegen rejects an empty locale in --locales", async () => {
   )
 })
 
+test("i18n-codegen gives every export its exact name in both commands", async () => {
+  await withTempDir(async dir => {
+    await createFileTree(dir, { messages: { en: { "common.json": "{}" } } })
+    const module = ["--locales", "en", "--source", "en", "--default", "en", "--out", "out"]
+    const names = [
+      ["--locales-name", "a"],
+      ["--default-locale-name", "b"],
+      ["--namespaces-name", "c"],
+      ["--locale-type-name", "D"],
+      ["--namespace-type-name", "E"],
+      ["--messages-type-name", "F"],
+      ["--load-messages-name", "g"],
+    ].flat()
+    const args = ["messages", ...module, "--single-file", "index.ts", ...names]
+    await run("node", [bin, "generate", ...args], { cwd: dir })
+    await run("node", [bin, "check", ...args], { cwd: dir })
+
+    const code = await readFile(path.join(dir, "out/index.ts"), "utf8")
+    assert.deepStrictEqual(
+      Array.from(code.matchAll(/^export (?:async )?\w+ (\w+)/gm), ([, name]) => name),
+      ["a", "b", "c", "D", "E", "F", "g"]
+    )
+  })
+})
+
 test("i18n-codegen rejects --single-file that is not a module", async () => {
   await withTempDir(async dir => {
     await createFileTree(dir, { messages: { en: { "common.json": "{}" } } })
