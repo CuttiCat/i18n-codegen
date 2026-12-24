@@ -22,9 +22,17 @@ default implementation and a `Proxy*` class that forwards every call, plus an `i
 
 - `i18n-codegen/`
   - `bin/i18n-codegen/` — command line
-    - `index.ts` — `commander` entry: options, output, exit codes
+    - `index.ts` — `commander` entry: puts the command line on top of the config file, prints, sets
+      exit codes
+    - `config/`
+      - `schemas/` — Zod schemas that types, options and the JSON Schema come from: `Config`
+        with every field optional, `CliConfig` and `FileConfig` on top of it, and `ResolvedConfig`
+        with the required ones
+      - `constants.ts` — name of the default file
+      - `cli.ts` — creates the options
+      - `file.ts` — finds and reads the config file
     - `commands/`
-      - `common.ts` — options both commands share and their mapping to `Codegen`
+      - `common.ts` — what both commands share: mapping of the config to `Codegen`
       - `check.ts` — `i18n-codegen check`
       - `generate.ts` — `i18n-codegen generate`
   - `lib/` — library
@@ -72,12 +80,12 @@ library and the command line are two trees, and their tests do not mix.
   tests import the code through them
 - **package.json** `exports` — `.` → `./dist/index.mjs` with `./dist/index.d.mts`, and
   `package.json`; `bin` — `i18n-codegen` → `./dist/bin/i18n-codegen.mjs`
-- **tsconfig.json** — TypeScript 7 for `lib/`, `bin/` and `tests/`; `.ts` import
+- **tsconfig.json** — TypeScript 7 for `lib/`, `bin/`, `tests/` and `tsdown.config.ts`; `.ts` import
   extensions and erasable syntax only, so Node.js runs the sources as is;
   `lib` matches the `engines.node` floor and moves with it
 - **tsdown.config.ts** — two entries: `lib/index.ts` to `dist/` with `.d.ts`, and
   `bin/i18n-codegen/index.ts` to `dist/bin/` without; the CLI imports `../index.mjs` instead of
-  bundling the library again
+  bundling the library again. After the build it writes `dist/config.schema.json` for editors
 - **tsconfig.build.json** — declarations for `lib/` only, with `isolatedDeclarations`
 - **biome.json** — lint and format (Markdown formatter off)
 - **pnpm-workspace.yaml** — pnpm settings: tsdown agent skills are denied; `@cutticat/*` skips

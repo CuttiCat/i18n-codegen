@@ -3,22 +3,27 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { test } from "node:test"
 import { createFileTree, withTempDir } from "@cutticat/fs-extras"
-import { type GenerateCommandOptions, generate } from "#bin/i18n-codegen/commands/generate.ts"
+import { generate } from "#bin/i18n-codegen/commands/generate.ts"
+import type { Config } from "#bin/i18n-codegen/config/index.ts"
 
 const locale = { "common.json": '{ "title": "Hi" }' }
 
 test("generate writes three files, then nothing until forced", async () => {
   await withTempDir(async dir => {
     await createFileTree(dir, { messages: { en: locale, ru: locale } })
-    const messages = path.join(dir, "messages")
-    const options = { locales: ["en", "ru"], source: "en", out: path.join(dir, "generated") }
+    const config = {
+      messages: path.join(dir, "messages"),
+      locales: ["en", "ru"],
+      source: "en",
+      out: path.join(dir, "generated"),
+    }
 
     assert.deepStrictEqual(
-      await generate(messages, options),
-      ["constants.ts", "types.ts", "loading.ts"].map(name => path.join(options.out, name))
+      await generate(config),
+      ["constants.ts", "types.ts", "loading.ts"].map(name => path.join(config.out, name))
     )
-    assert.deepStrictEqual(await generate(messages, options), [])
-    assert.strictEqual((await generate(messages, { ...options, force: true })).length, 3)
+    assert.deepStrictEqual(await generate(config), [])
+    assert.strictEqual((await generate(config, { force: true })).length, 3)
   })
 })
 
@@ -28,7 +33,8 @@ test("generate puts every export into --single-file", async () => {
     const out = path.join(dir, "generated")
 
     assert.deepStrictEqual(
-      await generate(path.join(dir, "messages"), {
+      await generate({
+        messages: path.join(dir, "messages"),
         locales: ["en"],
         source: "en",
         out,
@@ -42,8 +48,13 @@ test("generate puts every export into --single-file", async () => {
 test("generate passes --default on", async () => {
   await withTempDir(async dir => {
     await createFileTree(dir, { messages: { en: locale, ru: locale } })
-    const options = { locales: ["en", "ru"], source: "en", default: "ru" }
-    const [constants] = await generate(path.join(dir, "messages"), { ...options, out: dir })
+    const [constants] = await generate({
+      messages: path.join(dir, "messages"),
+      locales: ["en", "ru"],
+      source: "en",
+      default: "ru",
+      out: dir,
+    })
 
     assert.match(
       await readFile(constants!, "utf8"),
@@ -85,7 +96,8 @@ test("generate rejects with every problem of the module", async () => {
 
     await assert.rejects(
       () =>
-        generate(path.join(dir, "messages"), {
+        generate({
+          messages: path.join(dir, "messages"),
           locales: ["en", "ru"],
           source: "en",
           out: path.join(dir, "generated"),
@@ -99,11 +111,12 @@ test("generate rejects with every problem of the module", async () => {
 
 /** Names of the exports in their order in the file. */
 async function generateNames(
-  options: Readonly<Pick<GenerateCommandOptions, "prefix" | "messagesTypeName">>
+  options: Readonly<Pick<Config, "prefix" | "messagesTypeName">>
 ): Promise<string[]> {
   return withTempDir(async dir => {
     await createFileTree(dir, { messages: { en: locale } })
-    const [file] = await generate(path.join(dir, "messages"), {
+    const [file] = await generate({
+      messages: path.join(dir, "messages"),
       locales: ["en"],
       source: "en",
       default: "en",

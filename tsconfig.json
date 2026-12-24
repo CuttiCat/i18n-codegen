@@ -32,5 +32,5 @@
     "skipLibCheck": true
   },
 
-  "include": ["./lib/**/*", "./bin/**/*", "./tests/**/*"]
+  "include": ["./lib/**/*", "./bin/**/*", "./tests/**/*", "./tsdown.config.ts"]
 }

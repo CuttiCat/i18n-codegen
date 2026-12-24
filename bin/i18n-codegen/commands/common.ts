@@ -8,36 +8,10 @@ import {
   type ModuleNames,
   type Validator,
 } from "#/index.ts"
+import type { ResolvedConfig } from "../config/index.ts"
 
-/** Options both commands take: what the module is and where its messages are. */
-export type CommonCommandOptions = {
-  /** Locales in output order. */
-  locales: string[]
-  /** Locale the types and the other locales are based on. */
-  source: string
-  /** Directory of the generated files. */
-  out: string
-} & FullyUndefinable<{
-  /** Locale the application falls back to. Without it the module has no such constant. */
-  default: string
-  /** Name of the only file with every export. By default the exports go to three files. */
-  singleFile: string
-  /** Word to put into every name: `admin` gives `adminLocales` and `AdminLocale`. */
-  prefix: string
-  /** Exact name of `locales`. This one and the rest below win over `prefix`. */
-  localesName: string
-  /** Exact name of `defaultLocale`. */
-  defaultLocaleName: string
-  /** Exact name of `namespaces`. */
-  namespacesName: string
-  /** Exact name of `Locale`. */
-  localeTypeName: string
-  /** Exact name of `Namespace`. */
-  namespaceTypeName: string
-  /** Exact name of `Messages`. */
-  messagesTypeName: string
-  /** Exact name of `loadMessages`. */
-  loadMessagesName: string
+/** Options both commands take besides the config. */
+export type CommandOptions = FullyUndefinable<{
   /** Aborts the command. */
   signal: AbortSignal
 }>
@@ -54,21 +28,20 @@ export function createCodegen(messages: string, validators?: readonly Validator[
 }
 
 /**
- * Converts the options of a command to the options of {@link Codegen}.
+ * Converts the config to the options of {@link Codegen}.
  *
- * @param options - Options of the command.
+ * @param config - Config of the command.
  * @returns Options for `generate` and `check`.
  */
-export function toCommonOptions({
+export function toCodegenOptions({
   locales,
   source,
   default: defaultLocale,
   out,
   singleFile,
   prefix = "",
-  signal,
   ...exactNames
-}: DeepReadonly<CommonCommandOptions, AbortSignal>): CheckOptions {
+}: DeepReadonly<ResolvedConfig>): CheckOptions {
   const files =
     singleFile == null
       ? undefined
@@ -94,6 +67,5 @@ export function toCommonOptions({
     outDir: out,
     files,
     names,
-    signal,
   })
 }

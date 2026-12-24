@@ -41,7 +41,7 @@ the package installed: it downloads an unrelated npm package of the same name.
 
 ## Quick start
 
-Add two scripts with the same options:
+Add two scripts with the same options, or move them to a [config](#config):
 
 ```json
 {
@@ -165,19 +165,52 @@ translations start from English. So nothing is assumed, and `defaultLocale` appe
 
 ## CLI
 
-Both commands take the messages folder and the same options:
+Both commands take the messages folder and the same options. Any of them may come from a
+[config](#config) instead:
 
 | Option | Meaning |
 | --- | --- |
-| `--locales <list>` | Comma-separated locales, in the order of the generated `locales`. Required |
+| `--config <file>` | Config to read instead of the closest `cutticat-i18n-codegen.json` |
+| `--locales <locale,...>` | Comma-separated locales, in the order of the generated `locales`. Required |
 | `--source <locale>` | Locale that defines the types, the files and the keys. Required |
 | `--default <locale>` | Locale to export as `defaultLocale`. Without it there is no such constant |
 | `--out <dir>` | Folder for the generated files. Required |
 | `--single-file <name>` | Put every export into one `.ts` or `.mts` file, relative to `--out`: `index.ts` |
+| `--plural-suffixes` | For `check`: treat `_one`, `_few` and the like as plural forms of one key |
 | `--prefix <word>` | Word to put into every name, see [Names](#names) |
 | `--*-name <name>` | Exact name of one export, see [Names](#names) |
 
 Both exit with 1 on problems or an error and with 130 on Ctrl+C.
+
+### Config
+
+`cutticat-i18n-codegen.json` holds defaults for the options, so scripts do not repeat them. The
+closest one is used, from the working directory up:
+
+```json
+{
+  "$schema": "./node_modules/@cutticat/i18n-codegen/dist/config.schema.json",
+  "locales": ["hy", "ru", "en"],
+  "source": "en"
+}
+```
+
+Two modules can share it and give the rest on the command line:
+
+```json
+{
+  "scripts": {
+    "generate:i18n:site": "i18n-codegen generate src/i18n/messages --default hy --out src/i18n/generated",
+    "generate:i18n:admin": "i18n-codegen generate src/admin/messages --prefix admin --out src/admin/generated"
+  }
+}
+```
+
+- The keys are the options in camel case: `singleFile`, `messagesTypeName`. The folder is `messages`,
+  and `locales` is an array. Only `--force` cannot be there
+- An option on the command line wins. `--no-plural-suffixes` turns off `"pluralSuffixes": true`
+- `messages` and `out` are relative to the config, on the command line to the working directory
+- An unknown key or a value of a wrong type is an error
 
 ### Names
 

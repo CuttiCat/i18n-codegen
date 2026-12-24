@@ -50,7 +50,9 @@
     "@cutticat/properties": "^2.0.0",
     "@cutticat/text": "^2.2.1",
     "@cutticat/types": "^2.3.0",
-    "commander": "^15.1.0"
+    "@cutticat/zod-commander-options": "^1.0.0",
+    "commander": "^15.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",

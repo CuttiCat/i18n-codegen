@@ -14,17 +14,21 @@ test("check compares plural forms as keys unless --plural-suffixes", async () =>
         ru: { "common.json": '{ "items_one": "товар", "items_few": "товара" }' },
       },
     })
-    const messages = path.join(dir, "messages")
-    const options = { locales: ["en", "ru"], source: "en", out: path.join(dir, "generated") }
-    await generate(messages, options)
+    const config = {
+      messages: path.join(dir, "messages"),
+      locales: ["en", "ru"],
+      source: "en",
+      out: path.join(dir, "generated"),
+    }
+    await generate(config)
 
-    assert.deepStrictEqual((await check(messages, options)).map(formatProblem), [
+    assert.deepStrictEqual((await check(config)).map(formatProblem), [
       "ru, common, items_other: missing key",
       "ru, common, items_few: extra key",
     ])
-    assert.deepStrictEqual(
-      (await check(messages, { ...options, pluralSuffixes: true })).map(formatProblem),
-      ["ru, common, items_many: missing key", "ru, common, items_other: missing key"]
-    )
+    assert.deepStrictEqual((await check({ ...config, pluralSuffixes: true })).map(formatProblem), [
+      "ru, common, items_many: missing key",
+      "ru, common, items_other: missing key",
+    ])
   })
 })
