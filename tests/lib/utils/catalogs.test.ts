@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Parser, SearchResult } from "#/index.ts"
 import { compareCatalogIds, parseCatalogs } from "#/utils/index.ts"

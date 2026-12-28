@@ -1,4 +1,4 @@
-import type { SearchOptions, Searcher, SearchResult } from "./Searcher.ts"
+import type { Searcher, SearchOptions, SearchResult } from "./Searcher.ts"
 
 /**
  * Forwards every call to another searcher. A subclass overrides only what should change.

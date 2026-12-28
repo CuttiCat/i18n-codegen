@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CatalogId } from "#/types.ts"
 import { findLocaleProblems, findNamespaceProblems, formatProblem } from "#/utils/index.ts"

@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { chmod, symlink } from "node:fs/promises"
 import path from "node:path"
 import { test } from "node:test"

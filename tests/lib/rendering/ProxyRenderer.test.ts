@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { DeepReadonly } from "@cutticat/types"
 import { ProxyRenderer, type Renderer, type RenderLocalesOptions } from "#/rendering/index.ts"

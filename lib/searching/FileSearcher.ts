@@ -7,7 +7,7 @@ import {
   isPathInside,
 } from "@cutticat/fs-extras"
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import type { FetchOptions, SearchOptions, Searcher, SearchResult } from "./Searcher.ts"
+import type { FetchOptions, Searcher, SearchOptions, SearchResult } from "./Searcher.ts"
 
 export type { FindFilesInDir } from "@cutticat/fs-extras"
 

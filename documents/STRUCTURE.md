@@ -87,7 +87,8 @@ library and the command line are two trees, and their tests do not mix.
   `bin/i18n-codegen/index.ts` to `dist/bin/` without; the CLI imports `../index.mjs` instead of
   bundling the library again. After the build it writes `dist/config.schema.json` for editors
 - **tsconfig.build.json** — declarations for `lib/` only, with `isolatedDeclarations`
-- **biome.json** — lint and format (Markdown formatter off)
+- **biome.json** — lint, format and import order (Markdown formatter off); the rules it
+  enforces are listed in [STYLE_GUIDE.md](STYLE_GUIDE.md#checked-by-tools)
 - **pnpm-workspace.yaml** — pnpm settings: tsdown agent skills are denied; `@cutticat/*` skips
   the one-day `minimumReleaseAge` delay, since our own CI publishes it
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
